@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Adivina la canción</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Escucha un trozo, adivina el año y revela la canción.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#15131f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23ff6fa3'/><path d='M12 9l12 7-12 7z' fill='%2315131f'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <header>
+    <label for="lista">Lista</label>
+    <select id="lista"></select>
+    <span id="cuenta"></span>
+  </header>
+
+  <section id="escena">
+    <div id="respuesta" aria-live="polite">
+      <p id="artista"></p>
+      <p id="anio"></p>
+      <p id="titulo"></p>
+    </div>
+    <div id="video"><div id="reproductor"></div></div>
+    <div id="tapa">
+      <button id="play" disabled aria-label="Escuchar">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="pista" cx="50" cy="50" r="46"/>
+          <circle id="progreso" cx="50" cy="50" r="46" pathLength="100"/>
+          <path id="icono" d="M40 30l32 20-32 20z"/>
+        </svg>
+      </button>
+      <p id="aviso" role="status">Cargando…</p>
+    </div>
+  </section>
+
+  <nav>
+    <button id="anterior" aria-label="Canción anterior">←</button>
+    <button id="revelar">Revelar</button>
+    <button id="siguiente">Siguiente</button>
+  </nav>
+
+  <details>
+    <summary>Ajustes</summary>
+    <label for="duracion">Duración del trozo</label>
+    <select id="duracion">
+      <option value="15">15 segundos</option>
+      <option value="30">30 segundos</option>
+      <option value="60">1 minuto</option>
+      <option value="0">Hasta el final</option>
+    </select>
+    <p>Décadas</p>
+    <div id="decadas"></div>
+    <button id="barajar">Barajar y empezar de nuevo</button>
+  </details>
+</main>
+<script src="juego.js"></script>
+</body>
+</html>

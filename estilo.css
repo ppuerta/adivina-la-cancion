@@ -1,0 +1,40 @@
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { --fondo: #15131f; --tinta: #fff; margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.45 Outfit, system-ui, sans-serif; }
+body.revelada { --tinta: #15131f; }
+main { min-height: 100%; max-width: 720px; margin: auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+[hidden] { display: none !important; }
+
+header { display: flex; align-items: center; gap: 12px; }
+header label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+#cuenta { margin-left: auto; white-space: nowrap; }
+select, button { font: 600 18px Outfit, system-ui, sans-serif; color: var(--tinta); background: none; border: 2px solid var(--tinta); border-radius: 14px; min-height: 48px; padding: 0 14px; cursor: pointer; }
+select option { color: #15131f; background: #fff; }
+button.lleno { background: var(--tinta); color: var(--fondo); }
+button:disabled { opacity: .35; cursor: default; }
+:focus-visible { outline: 3px solid #5fb0ff; outline-offset: 3px; }
+
+/* El vídeo está siempre en la página; la tapa lo oculta hasta que se revela. */
+#escena { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 440px; }
+#video { width: min(100%, 400px); aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; }
+#video iframe { display: block; width: 100%; height: 100%; border: 0; }
+#respuesta { text-align: center; width: 100%; overflow-wrap: break-word; }
+#respuesta p { margin: 0; font-size: clamp(22px, 6vw, 34px); line-height: 1.15; text-wrap: balance; }
+#respuesta #artista { font-weight: 800; }
+#respuesta #anio { font-size: clamp(90px, 28vw, 170px); font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+#tapa { position: absolute; inset: 0 -16px; background: var(--fondo); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+#aviso { margin: 0; min-height: 3em; max-width: 24em; padding: 0 16px; text-align: center; }
+
+#play { width: min(72vw, 44vh, 320px); min-height: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; }
+#play svg { display: block; width: 100%; height: 100%; }
+#play circle { fill: none; stroke-width: 6; }
+#play .pista { stroke: #ffffff2e; }
+#progreso { stroke: #ff6fa3; stroke-dasharray: 0 100; transform: rotate(-90deg); transform-origin: center; }
+#icono { fill: #fff; }
+
+nav { display: grid; grid-template-columns: auto 1fr 1fr; gap: 10px; }
+nav button { min-height: 60px; }
+summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+details label, details p { display: block; margin: 8px 0 6px; }
+#decadas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+#decadas button, #barajar { font-size: 16px; min-height: 44px; }
