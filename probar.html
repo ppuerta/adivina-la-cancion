@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Probar canciones</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; margin: 16px; max-width: 720px; }
+#cajas { display: flex; flex-wrap: wrap; gap: 4px; }
+#cajas iframe { width: 200px; height: 200px; border: 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Probar canciones</h1>
+<p>Reproduce cada vídeo un momento, sin sonido, y apunta los que YouTube no deja poner desde aquí.</p>
+<p id="estado" role="status">Preparando…</p>
+<pre id="fallos"></pre>
+<div id="cajas"></div>
+<script>
+'use strict';
+// Opciones: ?ids=a,b,c (solo esos vídeos) · ?desde=0&hasta=50 (un tramo) · ?a=6 (cuántos a la vez)
+const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+let cola = [], total = 0, hechas = 0, bien = 0, dudosas = [], fallos = [];
+
+function pintar() {
+  $('estado').textContent = `${hechas === total ? 'TERMINADO' : 'Probando'}: ${hechas} de ${total}. Suenan ${bien}, fallan ${fallos.length}, sin respuesta ${dudosas.length}.`;
+  $('fallos').textContent = [...fallos, ...dudosas].join('\n');
+}
+
+async function cargar() {
+  if (q.has('ids')) return q.get('ids').split(',').map(y => ({ youtube: y, nombre: '' }));
+  const pedir = async r => (await fetch(r, { cache: 'no-cache' })).json();
+  const archivos = [...new Set((await pedir('listas/indice.json')).map(l => l.archivo))];
+  const listas = await Promise.all(archivos.map(a => pedir('listas/' + a)));
+  return listas.flatMap(l => l.canciones).flatMap(c => [c.youtube, ...(c.otros || [])].map(y => ({ youtube: y, nombre: `${c.artista} - ${c.titulo}` })));
+}
+
+function probador() {
+  const caja = document.createElement('div');
+  $('cajas').append(caja);
+  let actual, reloj;
+  const fin = r => {
+    if (!actual) return;
+    clearTimeout(reloj);
+    const quien = `${actual.youtube} ${actual.nombre}`;
+    if (r === 'bien') bien++; else if (r) fallos.push(`FALLA ${r} ${quien}`); else dudosas.push(`SIN RESPUESTA ${quien}`);
+    actual = null; hechas++; pintar(); otra();
+  };
+  const otra = () => {
+    actual = cola.shift();
+    if (!actual) return;
+    reloj = setTimeout(() => fin(''), 9000);
+    yt.loadVideoById(actual.youtube);
+  };
+  const yt = new YT.Player(caja, {
+    width: 200, height: 200, playerVars: { playsinline: 1, mute: 1 },
+    events: {
+      onReady() { yt.mute(); otra(); },
+      onError(e) { fin(String(e.data)); },
+      onStateChange(e) { if (e.data === 1 && actual && yt.getVideoData().video_id === actual.youtube) fin('bien'); }
+    }
+  });
+}
+
+window.onYouTubeIframeAPIReady = async () => {
+  cola = (await cargar()).slice(+q.get('desde') || 0, +q.get('hasta') || undefined);
+  total = cola.length; pintar();
+  for (let i = 0; i < Math.min(+q.get('a') || 4, total); i++) probador();
+};
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
