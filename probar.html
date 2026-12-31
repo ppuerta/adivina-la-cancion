@@ -21,7 +21,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 <div id="cajas"></div>
 <script>
 'use strict';
-// Opciones: ?ids=a,b,c (solo esos vídeos) · ?desde=0&hasta=50 (un tramo) · ?a=6 (cuántos a la vez)
+// Opciones: ?ids=a,b,c (solo esos vídeos) · ?desde=0&hasta=50 (un tramo) · ?a=6 (cuántos a la vez) · ?todo (también las alternativas)
 const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 let cola = [], total = 0, hechas = 0, bien = 0, dudosas = [], fallos = [];
 
@@ -35,7 +35,7 @@ async function cargar() {
   const pedir = async r => (await fetch(r, { cache: 'no-cache' })).json();
   const archivos = [...new Set((await pedir('listas/indice.json')).map(l => l.archivo))];
   const listas = await Promise.all(archivos.map(a => pedir('listas/' + a)));
-  return listas.flatMap(l => l.canciones).flatMap(c => [c.youtube, ...(c.otros || [])].map(y => ({ youtube: y, nombre: `${c.artista} - ${c.titulo}` })));
+  return listas.flatMap(l => l.canciones).flatMap(c => [c.youtube, ...(q.has('todo') ? Object.keys(c.otros || {}) : [])].map(y => ({ youtube: y, nombre: `${c.artista} - ${c.titulo}` })));
 }
 
 function probador() {

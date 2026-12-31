@@ -5,7 +5,8 @@ const PLAY = 'M40 30l32 20-32 20z', PAUSA = 'M34 30h11v40H34zM55 30h11v40H55z';
 
 let indice = [], lista, canciones = {};          // canciones: id de YouTube -> canción
 let partida = { orden: [], pos: 0, vista: false, fuera: [] };
-let yt, listo = false, sonando = false, cargada = '', espera;
+let yt, listo = false, sonando = false, sono = false, cargada = '', fuente = null, espera;
+let malas = [];                                 // vídeos que YouTube no deja poner en este dispositivo
 
 /* ---------- memoria del navegador ---------- */
 const leer = (k, x) => { try { return JSON.parse(localStorage[k]) ?? x; } catch { return x; } };
@@ -15,7 +16,8 @@ const guardar = (k, v) => { try { localStorage[k] = JSON.stringify(v); } catch {
 const decada = c => Math.floor(c.anio / 10) * 10;
 const actual = () => canciones[partida.orden[partida.pos]];
 const barajar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const elegibles = fuera => Object.values(canciones).filter(c => !fuera.includes(decada(c))).map(c => c.youtube);
+const fuentes = c => Object.entries({ [c.youtube]: c.inicio, ...c.otros }).map(([id, inicio]) => ({ id, inicio })).filter(f => !malas.includes(f.id));
+const elegibles = fuera => Object.values(canciones).filter(c => !fuera.includes(decada(c)) && fuentes(c).length).map(c => c.youtube);
 
 function nueva() {
   partida = { ...partida, orden: barajar(elegibles(partida.fuera)), pos: 0, vista: false };
@@ -82,44 +84,60 @@ function preparar() {
   const c = actual();
   if (!listo || !c || cargada === c.youtube) return;
   cargada = c.youtube;
-  sonando = false; clearTimeout(espera);
+  fuente = fuentes(c)[0];
+  sonando = sono = false; clearTimeout(espera);
   $('progreso').style.strokeDasharray = '0 100';
-  yt.cueVideoById({ videoId: c.youtube, startSeconds: c.inicio });
+  yt.cueVideoById({ videoId: fuente.id, startSeconds: fuente.inicio });
   $('play').disabled = false;
   aviso('Pulsa para escuchar');
   boton();
 }
 
 function pulsar() {
-  if (sonando) { yt.pauseVideo(); return; }
+  if (sonando && sono) { yt.pauseVideo(); return; }
+  esperar();
+  yt.playVideo();
+}
+
+function esperar() {
   aviso('');
   clearTimeout(espera);
-  espera = setTimeout(() => { if (!sonando) aviso('¿No suena? Pulsa otra vez.'); }, 4000);
-  yt.playVideo();
+  espera = setTimeout(() => { if (!sono) aviso('¿No suena? Pulsa otra vez, o pasa a la siguiente.'); }, 5000);
 }
 
 function alCambiar(e) {
   sonando = e.data === 1 || e.data === 3;
-  if (e.data === 1) { clearTimeout(espera); aviso(''); }
+  if (e.data === 1) { sono = true; clearTimeout(espera); aviso(''); }
   boton();
 }
 
-function alFallar() {
-  clearTimeout(espera);
-  sonando = false; boton();
-  $('play').disabled = true;
-  aviso('YouTube no deja poner esta canción aquí. Pasad a la siguiente.');
+// Si YouTube no deja poner un vídeo, se prueba otro de la misma canción; si no queda ninguno, se cambia de canción.
+function alFallar(e) {
+  const c = actual();
+  if (!c || !fuente || malas.includes(fuente.id)) return;
+  malas.push(fuente.id);
+  if ([100, 101, 150].includes(e.data)) guardar('malas', [...leer('malas', []), fuente.id]);
+  sonando = sono = false; boton();
+  fuente = fuentes(c)[0];
+  if (!fuente) {
+    if (partida.vista) return;
+    partida.orden.splice(partida.pos, 1);
+    if (partida.pos >= partida.orden.length) nueva();
+    if (!partida.orden.length) { $('play').disabled = true; clearTimeout(espera); aviso('YouTube no deja poner estas canciones aquí.'); return; }
+    pintar();
+  }
+  esperar();
+  yt.loadVideoById({ videoId: fuente.id, startSeconds: fuente.inicio });
 }
 
 // Corta el trozo al llegar a su duración; tras revelar, la canción puede seguir sonando.
 setInterval(() => {
-  const c = listo && actual();
-  if (!c || !sonando || partida.vista || !duracion()) return;
-  const va = yt.getCurrentTime() - c.inicio;
+  if (!fuente || !sonando || partida.vista || !duracion()) return;
+  const va = yt.getCurrentTime() - fuente.inicio;
   $('progreso').style.strokeDasharray = `${Math.min(100, Math.max(0, va / duracion() * 100))} 100`;
   if (va >= duracion()) {
     yt.pauseVideo();
-    yt.seekTo(c.inicio, true);
+    yt.seekTo(fuente.inicio, true);
     $('progreso').style.strokeDasharray = '0 100';
     aviso('Pulsa para volver a escucharla');
   }
@@ -147,7 +165,7 @@ $('play').onclick = pulsar;
 $('revelar').onclick = revelar;
 $('siguiente').onclick = siguiente;
 $('anterior').onclick = anterior;
-$('barajar').onclick = () => { nueva(); pintar(); };
+$('barajar').onclick = () => { malas = []; guardar('malas', malas); nueva(); pintar(); };
 $('lista').onchange = e => abrirLista(e.target.value).catch(error);
 $('duracion').onchange = () => guardar('duracion', duracion());
 $('decadas').onclick = e => {
@@ -170,6 +188,7 @@ const error = e => { console.error(e); aviso('No se ha podido cargar la lista. R
 
 (async () => {
   $('duracion').value = String(leer('duracion', 30));
+  malas = leer('malas', []);
   indice = await pedir('listas/indice.json');
   $('lista').innerHTML = '';
   for (const l of indice) $('lista').add(new Option(l.nombre, l.id));
