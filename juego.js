@@ -24,7 +24,7 @@ function nueva() {
 async function abrirLista(id) {
   lista = indice.find(l => l.id === id) || indice[0];
   const datos = await pedir('listas/' + lista.archivo);
-  canciones = Object.fromEntries(datos.canciones.filter(c => !lista.solo || c[lista.solo]).map(c => [c.youtube, c]));
+  canciones = Object.fromEntries(datos.canciones.map(c => [c.youtube, c]));
   partida = leer('partida:' + lista.id, { orden: [], pos: 0, vista: false, fuera: [] });
   // Si la lista ha cambiado desde la última vez: fuera las que ya no están y las nuevas, al final.
   const antes = partida.orden[partida.pos], vale = new Set(elegibles(partida.fuera));

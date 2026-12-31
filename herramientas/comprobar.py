@@ -13,7 +13,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 LISTAS = pathlib.Path(__file__).resolve().parent.parent / "listas"
-CAMPOS = {"artista": str, "titulo": str, "anio": int, "youtube": str, "inicio": int, "electronica": bool}
+CAMPOS = {"artista": str, "titulo": str, "anio": int, "youtube": str, "inicio": int}
 
 
 def video(yt):

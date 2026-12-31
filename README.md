@@ -13,7 +13,7 @@ Para probarlo en el ordenador: `python3 -m http.server` y abrir `http://localhos
 Cada lista es un archivo de `listas/` con una canción por línea:
 
 ```json
-{"artista": "Pont Aeri", "titulo": "Flying Free", "anio": 1999, "youtube": "0wUREhUXADI", "inicio": 201, "electronica": true}
+{"artista": "Pont Aeri", "titulo": "Flying Free", "anio": 1999, "youtube": "0wUREhUXADI", "inicio": 201}
 ```
 
 - `youtube`: lo que va detrás de `v=` en la dirección del vídeo.
@@ -23,8 +23,6 @@ Cada lista es un archivo de `listas/` con una canción por línea:
 
 1. Crea `listas/mi-lista.json` con el mismo formato.
 2. Añádela a `listas/indice.json`; saldrá sola en el selector.
-
-`"solo": "electronica"` en el índice crea una lista con solo las canciones que tienen ese campo en `true`.
 
 ## Comprobar
 

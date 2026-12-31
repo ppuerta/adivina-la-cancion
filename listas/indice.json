@@ -1,5 +1,4 @@
 [
   {"id": "espana", "nombre": "Hits de España", "archivo": "espana.json"},
-  {"id": "espana-electronica", "nombre": "Electrónica y makina española", "archivo": "espana.json", "solo": "electronica"},
   {"id": "electronica-internacional", "nombre": "Electrónica internacional", "archivo": "electronica-internacional.json"}
 ]
