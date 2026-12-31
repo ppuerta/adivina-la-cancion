@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const COLOR = { 1940: '#aeb9c9', 1950: '#d9b48f', 1960: '#f4a259', 1970: '#f2c14e', 1980: '#ff6fa3', 1990: '#4cc9b0', 2000: '#5fb0ff', 2010: '#a78bfa', 2020: '#ff7a5c' };
 const PLAY = 'M40 30l32 20-32 20z', PAUSA = 'M34 30h11v40H34zM55 30h11v40H55z';
 
-let indice = [], lista, canciones = {};          // canciones: id de YouTube -> canción
+let indice = [], lista, pedida, canciones = {};          // canciones: id de YouTube -> canción
 let partida = { orden: [], pos: 0, vista: false, fuera: [] };
 const partidas = {};                            // partida en curso de cada lista
 let yt, listo = false, sonando = false, sono = false, cargada = '', fuente = null, espera;
@@ -25,8 +25,10 @@ function nueva() {
 }
 
 async function abrirLista(id) {
-  lista = indice.find(l => l.id === id) || indice[0];
-  const datos = await pedir('listas/' + lista.archivo);
+  const elegida = pedida = indice.find(l => l.id === id) || indice[0];
+  const datos = await pedir('listas/' + elegida.archivo);
+  if (elegida !== pedida) return;               // mientras cargaba se ha elegido otra lista
+  lista = elegida;
   canciones = Object.fromEntries(datos.canciones.map(c => [c.youtube, c]));
   // Al recargar la página se baraja de nuevo; al cambiar de lista y volver se sigue donde estaba.
   if (partidas[lista.id]) partida = partidas[lista.id];
