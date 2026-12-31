@@ -5,6 +5,7 @@ const PLAY = 'M40 30l32 20-32 20z', PAUSA = 'M34 30h11v40H34zM55 30h11v40H55z';
 
 let indice = [], lista, canciones = {};          // canciones: id de YouTube -> canción
 let partida = { orden: [], pos: 0, vista: false, fuera: [] };
+const partidas = {};                            // partida en curso de cada lista
 let yt, listo = false, sonando = false, sono = false, cargada = '', fuente = null, espera;
 let malas = [];                                 // vídeos que YouTube no deja poner en este dispositivo
 
@@ -27,16 +28,13 @@ async function abrirLista(id) {
   lista = indice.find(l => l.id === id) || indice[0];
   const datos = await pedir('listas/' + lista.archivo);
   canciones = Object.fromEntries(datos.canciones.map(c => [c.youtube, c]));
-  partida = leer('partida:' + lista.id, { orden: [], pos: 0, vista: false, fuera: [] });
-  // Si la lista ha cambiado desde la última vez: fuera las que ya no están y las nuevas, al final.
-  const antes = partida.orden[partida.pos], vale = new Set(elegibles(partida.fuera));
-  const orden = partida.orden.filter(y => vale.has(y));
-  if (orden.length) {
-    const nuevas = barajar([...vale].filter(y => !orden.includes(y)));
-    partida.pos = Math.max(0, orden.indexOf(antes));
-    if (orden[partida.pos] !== antes) partida.vista = false;
-    partida.orden = [...orden, ...nuevas];
-  } else { partida.fuera = []; nueva(); }
+  // Al recargar la página se baraja de nuevo; al cambiar de lista y volver se sigue donde estaba.
+  if (partidas[lista.id]) partida = partidas[lista.id];
+  else {
+    partida = { fuera: leer('fuera:' + lista.id, []) };
+    if (!elegibles(partida.fuera).length) partida.fuera = [];
+    nueva();
+  }
   $('lista').value = lista.id;
   guardar('lista', lista.id);
   pintar();
@@ -67,7 +65,8 @@ function pintar() {
   $('anterior').disabled = !partida.pos;
   const hay = [...new Set(Object.values(canciones).map(decada))].sort();
   $('decadas').innerHTML = hay.map(d => { const si = !partida.fuera.includes(d); return `<button data-d="${d}" aria-pressed="${si}" class="${si ? 'lleno' : ''}">${d < 2000 ? 'Años ' + (d % 100) : d}</button>`; }).join('');
-  guardar('partida:' + lista.id, partida);
+  partidas[lista.id] = partida;
+  guardar('fuera:' + lista.id, partida.fuera);
   preparar();
 }
 
